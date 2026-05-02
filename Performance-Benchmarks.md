@@ -4,14 +4,29 @@ This page indexes performance benchmarks of `smallbaselineApp.py` on tutorial da
 Each entry links to a report committed at a specific revision so the figures stay in
 sync with the code that produced them.
 
+> **2026-05-02 history rewrite**: benchmark assets were extracted to a sibling repo
+> [`s-sasaki-earthsea-wizard/mintpy-benchmark`](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark) (public)
+> and the MintPy fork's history was rewritten to remove host-specific paths from older
+> log artifacts (see [Issue #3](https://github.com/s-sasaki-earthsea-wizard/MintPy/issues/3)).
+> Pre-rewrite SHAs (`85ae4f2`, `8ab560f`, `d1b2459`, `11620f2`, `2c10470`, `a7a6e27`,
+> `8b60128`) no longer exist on origin.
+
 ## FernandinaSenDT128
 
-| Date (JST) | Revision | Report | Highlights |
+Reports live in [`mintpy-benchmark`](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark);
+"Code under test" SHAs refer to commits in this MintPy fork.
+
+| Date (JST) | Report | Code under test | Highlights |
 |---|---|---|---|
-| 2026-04-26 | [`85ae4f2`](https://github.com/s-sasaki-earthsea-wizard/MintPy/commit/85ae4f29a09a20f7e464862038ad03a73e8b64a6) (PR [#1](https://github.com/s-sasaki-earthsea-wizard/MintPy/pull/1)) | [report_baseline.md](https://github.com/s-sasaki-earthsea-wizard/MintPy/blob/85ae4f29a09a20f7e464862038ad03a73e8b64a6/benchmark/report_baseline.md) | CPU baseline before GPU work. `invert_network` 43.5% of internal compute. |
+| 2026-04-26 | [`report_baseline.md`](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark/blob/45dd50e/report_baseline.md) | [`1354ec1a`](https://github.com/s-sasaki-earthsea-wizard/MintPy/commit/1354ec1a) (`main`, identical to upstream) | CPU baseline before GPU work. `invert_network` 43.5% of internal compute. |
+| 2026-04-26 | [`report_torch.md`](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark/blob/45dd50e/report_torch.md) | [`beca1403`](https://github.com/s-sasaki-earthsea-wizard/MintPy/commit/beca1403) (`perf/invert-network-torch`) | Opt-in torch GPU backend; 1.43× wall-time speedup on SSD vs CPU. |
+| 2026-04-26 | [`report_chunk_sweep.md`](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark/blob/45dd50e/report_chunk_sweep.md) | [`beca1403`](https://github.com/s-sasaki-earthsea-wizard/MintPy/commit/beca1403) | `gpuChunkSize` sweep (1k–40k); auto formula confirmed sweet spot, ≤3% spread across range. |
+| 2026-05-02 | [`report_profile.md`](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark/blob/45dd50e/report_profile.md) | [`beca1403`](https://github.com/s-sasaki-earthsea-wizard/MintPy/commit/beca1403) | py-spy profile of warm-SSD torch run; GPU `lstsq` is 82% of wall, read/weight <1%. |
 
 ## Methodology
 
-Per-step timing via [`benchmark/run_bench.sh`](https://github.com/s-sasaki-earthsea-wizard/MintPy/blob/main/benchmark/run_bench.sh) — one Python process per step using `--dostep`, with `/usr/bin/time -v` capturing wall time and max RSS. Both wall time (with process startup) and the script's internal `Time used:` are recorded. Hardware/OS details are captured per run in `benchmark/logs_<tag>/machine_info.txt`.
+Per-step timing via [`run_bench.sh`](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark/blob/45dd50e/run_bench.sh) — one Python process per step using `--dostep`, with `/usr/bin/time -v` capturing wall time and max RSS. Both wall time (with process startup) and the script's internal `Time used:` are recorded.
 
-Raw per-step logs and `summary.tsv` are kept under `benchmark/logs_<tag>/` alongside each report.
+Sweep and profile harnesses ([`run_chunk_sweep.sh`](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark/blob/45dd50e/run_chunk_sweep.sh), [`run_profile_pyspy.sh`](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark/blob/45dd50e/run_profile_pyspy.sh)) live alongside the reports.
+
+Raw run artifacts (`logs_<tag>/`) are intentionally untracked — they hold machine-dependent values (wall time, RSS, hostname, absolute paths) that have no meaning on a different host. Numerical findings are transcribed into the corresponding report by hand.
