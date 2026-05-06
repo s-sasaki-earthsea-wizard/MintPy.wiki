@@ -25,6 +25,14 @@ Reports live in [`mintpy-benchmark`](https://github.com/s-sasaki-earthsea-wizard
 | 2026-05-03 | [`report_profile.md` (GPU kernel breakdown)](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark/blob/cea7573/report_profile.md#gpu-kernel-breakdown-torchprofiler-2026-05-03) | [`beca1403`](https://github.com/s-sasaki-earthsea-wizard/MintPy/commit/beca1403) | torch.profiler kernel-level breakdown of one chunk; `gels` is host-launch-overhead bound, ~1.88M micro-kernel launches/chunk vs. ~5 for batched Cholesky, motivates Phase 2 ([#4](https://github.com/s-sasaki-earthsea-wizard/MintPy/issues/4), [algebra notes](./gels-QR-vs-Normal-Equation-Cholesky)). |
 | 2026-05-03 | [`report_solver_comparison.md`](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark/blob/0682c4c/report_solver_comparison.md) | [`eedfaf17`](https://github.com/s-sasaki-earthsea-wizard/MintPy/commit/eedfaf17) (`main`, post-PR #9) | Direct A/B of `_SOLVER='cholesky'` vs `_SOLVER='lstsq'` on the same fork: 16.5× internal-time speedup with normalised RMS max 1.19e-5 (float32 round-off level, NaN/Inf 0/0); per-chunk launch count drops from 3.84M to 57. Adoption / `lstsq` removal decisions remain open on [#4](https://github.com/s-sasaki-earthsea-wizard/MintPy/issues/4). |
 
+## GalapagosSenDT128
+
+Source: [Zenodo 4743058](https://zenodo.org/records/4743058) — `GalapagosSenDT128.tar.xz` (21.5 GB), preloaded MintPy HDF5 stack (Yunjun et al. 2019 / Gregg et al. 2022). ~12.6× pixels (3.4M total, 1.1M inverted post quality mask) and 1.65× kept ifgs (475) vs FernandinaSenDT128 — chosen as the large-scene companion to upstream RFC [insarlab#1489](https://github.com/insarlab/MintPy/issues/1489).
+
+| Date (JST) | Report | Code under test | Highlights |
+|---|---|---|---|
+| 2026-05-06 | [`report_large_scene.md`](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark/blob/019ceba/reports/report_large_scene.md) | [`11b94388`](https://github.com/s-sasaki-earthsea-wizard/MintPy/commit/11b94388) (`main`, post-PR #11) | `cpu` vs `solver=torch` on `--dostep invert_network`. **36.4× step wall** / **44.4× internal** speedup (cpu 6189 s → torch 170.06 s on RTX 5080 / SSD), abs RMS max ~16 µm (float32 round-off level). Speedup grows from Fernandina tutorial (4.49× wall / 16.5× internal) by 2.7× because GPU occupancy was the binding constraint at tutorial scale and is no longer; closes [#6](https://github.com/s-sasaki-earthsea-wizard/MintPy/issues/6). |
+
 ## Methodology
 
 Per-step timing via [`run_bench.sh`](https://github.com/s-sasaki-earthsea-wizard/mintpy-benchmark/blob/45dd50e/run_bench.sh) — one Python process per step using `--dostep`, with `/usr/bin/time -v` capturing wall time and max RSS. Both wall time (with process startup) and the script's internal `Time used:` are recorded.
