@@ -55,9 +55,7 @@ truncated to the active rows.
 
 For `n` pixels:
 
-$$
-\text{launches} \;=\; n \times \text{num\_unknown} \times 2 \;+\; n
-$$
+$$ \text{launches} \;=\; n \times \text{num\_unknown} \times 2 \;+\; n $$
 
 For our shape: `19,403 × 97 × 2 + 19,403 ≈ 1.88 million launches per
 chunk`. Empirical confirmation in
