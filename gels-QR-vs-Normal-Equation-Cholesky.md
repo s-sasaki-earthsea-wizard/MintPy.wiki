@@ -17,9 +17,7 @@ trade-offs do not get confused.
 For each pixel `k`, solve the over-determined weighted least-squares
 system
 
-$$
-x_k \;=\; \arg\min_{x}\; \big\| W_k^{1/2}\,(G\,x - y_k) \big\|_2^{\,2}
-$$
+$$ x_k \;=\; \arg\min_{x}\; \big\| W_k^{1/2}\,(G\,x - y_k) \big\|_2^{\,2} $$
 
 with shapes (FernandinaSenDT128 example):
 
