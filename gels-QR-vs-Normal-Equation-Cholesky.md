@@ -55,7 +55,7 @@ truncated to the active rows.
 
 For `n` pixels:
 
-$$ \text{launches} \;=\; n \times \text{num-unknown} \times 2 \;+\; n $$
+$$ \text{launches} = n \times \text{num-unknown} \times 2 + n $$
 
 For our shape: `19,403 × 97 × 2 + 19,403 ≈ 1.88 million launches per
 chunk`. Empirical confirmation in
@@ -155,7 +155,7 @@ The flip side of the normal-equation form is mathematically
 unavoidable:
 
 $$
-\text{cond}\!\big(G^T W G\big) \;=\; \text{cond}\!\big(W^{1/2} G\big)^{2}
+\text{cond}\!\big(G^T W G\big) = \text{cond}\!\big(W^{1/2} G\big)^{2}
 $$
 
 This is independent of float precision or library implementation.
